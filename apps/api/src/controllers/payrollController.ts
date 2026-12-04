@@ -1,7 +1,7 @@
 import { Response } from 'express';
 import pool from '../config/db';
 import { AuthRequest } from '../middlewares/authMiddleware';
-import axios from 'axios'; // Naya import
+import axios from 'axios';
 
 export const setSalary = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
@@ -33,9 +33,13 @@ export const runPayroll = async (req: AuthRequest, res: Response): Promise<void>
     const employees = await client.query('SELECT e.id, s.basic_salary, s.hra, s.allowances FROM employees e JOIN employee_salaries s ON e.id = s.employee_id WHERE e.status = $1', ['active']);
     if (employees.rows.length === 0) throw new Error('No active employees found with salary structure');
 
+    // Python service ka URL set karo (Environment variable ya localhost)
+    const pythonApiUrl = process.env.PAYROLL_SERVICE_URL 
+      ? `${process.env.PAYROLL_SERVICE_URL}/api/payroll/calculate` 
+      : 'http://localhost:8000/api/payroll/calculate';
+
     for (const emp of employees.rows) {
-      // PYTHON SERVICE KO CALL KIYA
-      const pythonResponse = await axios.post('http://localhost:8000/api/payroll/calculate', {
+      const pythonResponse = await axios.post(pythonApiUrl, {
         basic_salary: Number(emp.basic_salary),
         hra: Number(emp.hra),
         allowances: Number(emp.allowances)
