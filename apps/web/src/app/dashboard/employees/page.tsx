@@ -4,29 +4,20 @@ import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 
 interface Employee {
-  id: number;
-  employee_code: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  role: string;
-  status: string;
+  id: number; employee_code: string; first_name: string; last_name: string; email: string; role: string; status: string;
 }
 
 export default function EmployeesPage() {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [userRole, setUserRole] = useState('');
   
-  // Add Employee Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    employee_code: '', first_name: '', last_name: '', email: '', password: '', role: 'employee', date_of_joining: ''
-  });
+  const [formData, setFormData] = useState({ employee_code: '', first_name: '', last_name: '', email: '', password: '', role: 'employee', date_of_joining: '' });
   const [formError, setFormError] = useState('');
   const [formSuccess, setFormSuccess] = useState('');
 
-  // Set Salary Modal State
   const [isSalaryModalOpen, setIsSalaryModalOpen] = useState(false);
   const [selectedEmpId, setSelectedEmpId] = useState<number | null>(null);
   const [salaryData, setSalaryData] = useState({ basic_salary: '', hra: '', allowances: '' });
@@ -44,6 +35,9 @@ export default function EmployeesPage() {
   };
 
   useEffect(() => {
+    const user = localStorage.getItem('user');
+    if (user) setUserRole(JSON.parse(user).role);
+    
     setFormData(prev => ({ ...prev, date_of_joining: new Date().toISOString().split('T')[0] }));
     fetchEmployees();
   }, []);
@@ -60,18 +54,26 @@ export default function EmployeesPage() {
   };
 
   const handleSetSalary = async (e: React.FormEvent) => {
-    e.preventDefault(); setSalaryMsg({ type: '', text: '' });
+    e.preventDefault(); 
+    setSalaryMsg({ type: '', text: '' });
     if (!selectedEmpId) return;
+    
     try {
       await api.post('/payroll/set-salary', {
-        employee_id: selectedEmpId,
-        basic_salary: Number(salaryData.basic_salary),
-        hra: Number(salaryData.hra),
-        allowances: Number(salaryData.allowances)
+        employee_id: selectedEmpId, basic_salary: Number(salaryData.basic_salary), hra: Number(salaryData.hra), allowances: Number(salaryData.allowances)
       });
+      // Success Message set karo
       setSalaryMsg({ type: 'success', text: 'Salary updated successfully!' });
-      setTimeout(() => { setIsSalaryModalOpen(false); setSalaryMsg({ type: '', text: '' }); }, 2000);
-    } catch (err: any) { setSalaryMsg({ type: 'error', text: err.response?.data?.message || 'Failed to set salary' }); }
+      
+      // 2 second baad modal band karo
+      setTimeout(() => { 
+        setIsSalaryModalOpen(false); 
+        setSalaryMsg({ type: '', text: '' }); 
+        setSalaryData({ basic_salary: '', hra: '', allowances: '' }); // form reset
+      }, 2000);
+    } catch (err: any) { 
+      setSalaryMsg({ type: 'error', text: err.response?.data?.message || 'Failed to set salary' }); 
+    }
   };
 
   if (loading) return <div className="text-gray-600 p-6">Loading employees data...</div>;
@@ -81,9 +83,11 @@ export default function EmployeesPage() {
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Employees Directory</h1>
-        <button onClick={() => setIsAddModalOpen(true)} className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
-          + Add Employee
-        </button>
+        {(userRole === 'administrator' || userRole === 'hr_officer') && (
+          <button onClick={() => setIsAddModalOpen(true)} className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+            + Add Employee
+          </button>
+        )}
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -94,7 +98,9 @@ export default function EmployeesPage() {
               <th className="px-6 py-4 font-semibold">Name</th>
               <th className="px-6 py-4 font-semibold">Email</th>
               <th className="px-6 py-4 font-semibold">Role</th>
-              <th className="px-6 py-4 font-semibold">Actions</th>
+              {(userRole === 'administrator' || userRole === 'hr_officer') && (
+                <th className="px-6 py-4 font-semibold">Actions</th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -108,14 +114,16 @@ export default function EmployeesPage() {
                     {emp.role.replace('_', ' ')}
                   </span>
                 </td>
-                <td className="px-6 py-4 text-sm">
-                  <button 
-                    onClick={() => { setSelectedEmpId(emp.id); setIsSalaryModalOpen(true); }}
-                    className="text-blue-600 hover:text-blue-800 font-medium text-sm"
-                  >
-                    Set Salary
-                  </button>
-                </td>
+                {(userRole === 'administrator' || userRole === 'hr_officer') && (
+                  <td className="px-6 py-4 text-sm">
+                    <button 
+                      onClick={() => { setSelectedEmpId(emp.id); setIsSalaryModalOpen(true); }}
+                      className="text-blue-600 hover:text-blue-800 font-medium text-sm"
+                    >
+                      Set Salary
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -180,7 +188,11 @@ export default function EmployeesPage() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
             <h2 className="text-xl font-bold text-gray-800 mb-6">Set Salary Structure</h2>
-            {salaryMsg.text && <div className={`p-3 rounded mb-4 text-sm ${salaryMsg.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{salaryMsg.text}</div>}
+            {salaryMsg.text && (
+              <div className={`p-3 rounded mb-4 text-sm ${salaryMsg.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
+                {salaryMsg.text}
+              </div>
+            )}
             <form onSubmit={handleSetSalary} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Basic Salary (₹)</label>
