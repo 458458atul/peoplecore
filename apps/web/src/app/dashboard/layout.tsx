@@ -27,6 +27,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { name: 'Employees', path: '/dashboard/employees' },
     { name: 'Attendance', path: '/dashboard/attendance' },
     { name: 'Leave', path: '/dashboard/leave' },
+    { name: 'Manage Leaves', path: '/dashboard/leaves-approval' }, // <-- NAYA LINK
     { name: 'Payroll', path: '/dashboard/payroll' },
   ];
 
