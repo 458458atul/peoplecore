@@ -69,14 +69,14 @@ export const getMyLeaves = async (req: AuthRequest, res: Response): Promise<void
   } catch (error) { console.error(error); res.status(500).json({ status: 'error', message: 'Server error' }); }
 };
 
-// NAYA FUNCTION: HR/Manager ke liye saari pending leaves dekhna
+// Pending leaves dekhna (HR/Manager ke liye)
 export const getPendingLeaves = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const leaves = await pool.query(
       `SELECT lr.*, lt.name as leave_type, e.first_name, e.last_name 
        FROM leave_requests lr 
        JOIN leave_types lt ON lr.leave_type_id = lt.id 
-       JOIN employees e ON lr.employee_id = e.id
+       JOIN employees e ON lr.employee_id = e.id 
        WHERE lr.status = 'pending' ORDER BY lr.created_at DESC`
     );
     res.status(200).json({ status: 'success', data: leaves.rows });
@@ -86,7 +86,7 @@ export const getPendingLeaves = async (req: AuthRequest, res: Response): Promise
   }
 };
 
-// Approve / Reject karne ka function
+// Status update karna (Approve/Reject)
 export const updateLeaveStatus = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { id } = req.params; 
