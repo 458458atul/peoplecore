@@ -4,10 +4,8 @@ import { protect, restrictTo } from '../middlewares/authMiddleware';
 
 const router = Router();
 
-// Yahan 'employee' add kiya hai taaki naya register karne wala bhi list dekh sake
+// Employee role ko bhi list dekhne ki permission di
 router.get('/', protect, restrictTo('administrator', 'hr_officer', 'employee'), getAllEmployees);
-
-// Sirf admin/hr hi naya employee add kar sakte hain
 router.post('/', protect, restrictTo('administrator', 'hr_officer'), createEmployee);
 
 export default router;

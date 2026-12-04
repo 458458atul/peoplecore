@@ -18,26 +18,18 @@ export default function EmployeesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   
+  // Add Employee Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [formData, setFormData] = useState({
-    employee_code: '',
-    first_name: '',
-    last_name: '',
-    email: '',
-    password: '',
-    role: 'employee',
-    date_of_joining: ''
+    employee_code: '', first_name: '', last_name: '', email: '', password: '', role: 'employee', date_of_joining: ''
   });
   const [formError, setFormError] = useState('');
   const [formSuccess, setFormSuccess] = useState('');
 
+  // Set Salary Modal State
   const [isSalaryModalOpen, setIsSalaryModalOpen] = useState(false);
   const [selectedEmpId, setSelectedEmpId] = useState<number | null>(null);
-  const [salaryData, setSalaryData] = useState({
-    basic_salary: '',
-    hra: '',
-    allowances: ''
-  });
+  const [salaryData, setSalaryData] = useState({ basic_salary: '', hra: '', allowances: '' });
   const [salaryMsg, setSalaryMsg] = useState({ type: '', text: '' });
 
   const fetchEmployees = async () => {
@@ -57,24 +49,19 @@ export default function EmployeesPage() {
   }, []);
 
   const handleAddEmployee = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormError(''); setFormSuccess('');
+    e.preventDefault(); setFormError(''); setFormSuccess('');
     try {
       await api.post('/employees', formData);
       setFormSuccess('Employee added successfully!');
       setFormData({ employee_code: '', first_name: '', last_name: '', email: '', password: '', role: 'employee', date_of_joining: new Date().toISOString().split('T')[0] });
       fetchEmployees();
       setTimeout(() => { setIsAddModalOpen(false); setFormSuccess(''); }, 2000);
-    } catch (err: any) {
-      setFormError(err.response?.data?.message || 'Failed to add employee');
-    }
+    } catch (err: any) { setFormError(err.response?.data?.message || 'Failed to add employee'); }
   };
 
   const handleSetSalary = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSalaryMsg({ type: '', text: '' });
+    e.preventDefault(); setSalaryMsg({ type: '', text: '' });
     if (!selectedEmpId) return;
-
     try {
       await api.post('/payroll/set-salary', {
         employee_id: selectedEmpId,
@@ -84,22 +71,17 @@ export default function EmployeesPage() {
       });
       setSalaryMsg({ type: 'success', text: 'Salary updated successfully!' });
       setTimeout(() => { setIsSalaryModalOpen(false); setSalaryMsg({ type: '', text: '' }); }, 2000);
-    } catch (err: any) {
-      setSalaryMsg({ type: 'error', text: err.response?.data?.message || 'Failed to set salary' });
-    }
+    } catch (err: any) { setSalaryMsg({ type: 'error', text: err.response?.data?.message || 'Failed to set salary' }); }
   };
 
   if (loading) return <div className="text-gray-600 p-6">Loading employees data...</div>;
-  if (error) return <div className="text-red-600 bg-red-50 p-4 rounded-lg">{error}</div>;
+  if (error) return <div className="text-red-600 bg-red-50 p-4 rounded-lg m-6">{error}</div>;
 
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Employees Directory</h1>
-        <button 
-          onClick={() => setIsAddModalOpen(true)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
-        >
+        <button onClick={() => setIsAddModalOpen(true)} className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
           + Add Employee
         </button>
       </div>
@@ -143,6 +125,7 @@ export default function EmployeesPage() {
         )}
       </div>
 
+      {/* Add Employee Modal */}
       {isAddModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
@@ -192,6 +175,7 @@ export default function EmployeesPage() {
         </div>
       )}
 
+      {/* Set Salary Modal */}
       {isSalaryModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
