@@ -38,6 +38,10 @@ services:
       - "3000:3000"
     depends_on:
       - api
+  payroll:
+    build: ./apps/payroll
+    ports:
+      - "8000:8000"
 
 volumes:
   pgdata:

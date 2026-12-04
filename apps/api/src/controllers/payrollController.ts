@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import pool from '../config/db';
 import { AuthRequest } from '../middlewares/authMiddleware';
+import axios from 'axios'; // Naya import
 
 export const setSalary = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
@@ -33,13 +34,18 @@ export const runPayroll = async (req: AuthRequest, res: Response): Promise<void>
     if (employees.rows.length === 0) throw new Error('No active employees found with salary structure');
 
     for (const emp of employees.rows) {
-      const gross = Number(emp.basic_salary) + Number(emp.hra) + Number(emp.allowances);
-      const tax = gross * 0.10; 
-      const net = gross - tax;
+      // PYTHON SERVICE KO CALL KIYA
+      const pythonResponse = await axios.post('http://localhost:8000/api/payroll/calculate', {
+        basic_salary: Number(emp.basic_salary),
+        hra: Number(emp.hra),
+        allowances: Number(emp.allowances)
+      });
+
+      const { gross_salary, total_deductions, net_salary } = pythonResponse.data;
 
       await client.query(
         'INSERT INTO payslips (payroll_run_id, employee_id, month, year, gross_salary, total_deductions, net_salary) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-        [runId, emp.id, month, year, gross, tax, net]
+        [runId, emp.id, month, year, gross_salary, total_deductions, net_salary]
       );
     }
     await client.query('COMMIT');
@@ -54,7 +60,6 @@ export const runPayroll = async (req: AuthRequest, res: Response): Promise<void>
 export const getMyPayslips = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const employeeId = req.user?.id;
-    // YAHAN FIX KIYA HAI (pr.month ki jagah p.month use kiya hai)
     const payslips = await pool.query(
       `SELECT p.* FROM payslips p WHERE p.employee_id = $1 ORDER BY p.year DESC, p.month DESC`, 
       [employeeId]
