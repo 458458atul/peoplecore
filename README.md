@@ -1,26 +1,8 @@
-\# PeopleCore
+\## 🔗 Live Deployment
 
+\- \*\*Frontend:\*\* \[https://peoplecore-web.onrender.com](https://peoplecore-web.onrender.com)
 
+\- \*\*Backend API:\*\* \[https://peoplecore-api-jatq.onrender.com/api/v1/health](https://peoplecore-api-jatq.onrender.com/api/v1/health)
 
-Employee Lifecycle, Attendance, Leave \& Payroll Platform.
-
-
-
-\## Stack
-
-\- Frontend: Next.js + TypeScript
-
-\- Backend: Node.js + Express
-
-\- Payroll \& Analytics: Python + FastAPI
-
-\- DB: PostgreSQL
-
-\- Cache/Jobs: Redis + BullMQ
-
-
-
-\## Status
-
-🚧 In development
+\- \*\*Database:\*\* PostgreSQL (Hosted on Render)
 
